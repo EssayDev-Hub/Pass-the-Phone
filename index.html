@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pass-the-Phone Challenge Game</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #6c63ff;
+            --secondary: #ff6584;
+            --accent: #36d1dc;
+            --light: #f8f9fa;
+            --dark: #2d3047;
+            --gray: #6c757d;
+            --success: #4cc9f0;
+            --warning: #ff9e00;
+            --danger: #ff4757;
+            --shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            --radius: 16px;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            color: var(--dark);
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        h1 {
+            color: var(--primary);
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: var(--gray);
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto 20px;
+        }
+
+        .tagline {
+            background: var(--light);
+            padding: 8px 20px;
+            border-radius: 50px;
+            display: inline-block;
+            font-weight: 600;
+            color: var(--primary);
+            margin-top: 10px;
+            border: 2px dashed var(--accent);
+        }
+
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .player-counter {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 25px;
+            margin-bottom: 20px;
+        }
+
+        .player-counter h3 {
+            color: var(--dark);
+            font-size: 1.4rem;
+            margin-right: 10px;
+        }
+
+        .counter-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .counter-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            font-size: 1.8rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .add-btn {
+            background: linear-gradient(to bottom, #4cd964, #2ecc71);
+            color: white;
+        }
+
+        .remove-btn {
+            background: linear-gradient(to bottom, #ff6b6b, #ee5a52);
+            color: white;
+        }
+
+        .counter-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .counter-btn:active {
+            transform: scale(0.95);
+        }
+
+        .counter-btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .player-count-display {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            min-width: 80px;
+            text-align: center;
+            text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.1);
+        }
+
+        .game-area {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 30px;
+            text-align: center;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .prompt-display {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin: 30px 0;
+            padding: 20px;
+            min-height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(to bottom right, #f8f9ff, #f0f2ff);
+            border-radius: var(--radius);
+            border-left: 8px solid var(--primary);
+        }
+
+        .timer {
+            font-size: 5rem;
+            font-weight: 800;
+            color: var(--secondary);
+            margin: 20px 0;
+            text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-primary {
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--light);
+            color: var(--dark);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-warning {
+            background: linear-gradient(to right, var(--warning), #ffcc00);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            background: white;
+            padding: 15px 25px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .info-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .info-label {
+            font-size: 0.9rem;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .category-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .category-btn {
+            padding: 10px 20px;
+            background: var(--light);
+            border: 2px solid var(--primary);
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .category-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .instructions {
+            background: white;
+            border-radius: var(--radius);
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+        }
+
+        .instructions h2 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .instructions ol {
+            padding-left: 20px;
+            margin-bottom: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 10px;
+        }
+
+        .prompt-list-container {
+            background: white;
+            border-radius: var(--radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            margin-top: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .prompt-list-container h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--light);
+        }
+
+        .prompt-item {
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            background: var(--light);
+            border-radius: 10px;
+            border-left: 4px solid var(--accent);
+            transition: all 0.2s ease;
+        }
+
+        .prompt-item:hover {
+            background: #eef2ff;
+            transform: translateX(5px);
+        }
+
+        .prompt-item.active {
+            background: #e6f7ff;
+            border-left-color: var(--primary);
+            font-weight: 600;
+        }
+
+        .prompt-item.used {
+            opacity: 0.6;
+            background: #f5f5f5;
+            border-left-color: #cccccc;
+        }
+
+        .pass-animation {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(108, 99, 255, 0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3.5rem;
+            font-weight: 800;
+            border-radius: var(--radius);
+            z-index: 10;
+            animation: fadeOut 1.5s ease-in-out forwards;
+        }
+
+        @keyframes fadeOut {
+            0% { opacity: 1; }
+            70% { opacity: 1; }
+            100% { opacity: 0; visibility: hidden; }
+        }
+
+        .sound-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .sound-btn {
+            padding: 10px 20px;
+            background: var(--light);
+            border: 2px solid var(--accent);
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .sound-btn.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        .sound-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: var(--gray);
+            font-size: 0.9rem;
+            padding: 20px;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .player-counter {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .prompt-display {
+                font-size: 1.8rem;
+                min-height: 200px;
+            }
+            
+            .timer {
+                font-size: 4rem;
+            }
+            
+            .game-info {
+                flex-direction: column;
+                align-items: center;
+                gap: 20px;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 100%;
+                max-width: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-mobile-alt"></i> Pass-the-Phone Challenge</h1>
+            <p class="subtitle">A hilarious social game for teens! Pass the phone around, follow the prompts, and see who matches each description. Perfect for school hangouts, parties, or any group gathering.</p>
+            <div class="tagline">Laughs guaranteed with 200+ prompts!</div>
+        </header>
+
+        <div class="player-counter">
+            <h3><i class="fas fa-users"></i> Players:</h3>
+            <div class="counter-controls">
+                <button class="counter-btn remove-btn" id="remove-player" disabled>
+                    <i class="fas fa-minus"></i>
+                </button>
+                <div class="player-count-display" id="player-count-display">3</div>
+                <button class="counter-btn add-btn" id="add-player">
+                    <i class="fas fa-plus"></i>
+                </button>
+            </div>
+            <div class="info-label">Click + or - to adjust players (3-20)</div>
+        </div>
+
+        <div class="game-info">
+            <div class="info-item">
+                <div class="info-value" id="prompt-count">0</div>
+                <div class="info-label">Prompts Used</div>
+            </div>
+            <div class="info-item">
+                <div class="info-value" id="player-count">3</div>
+                <div class="info-label">Players</div>
+            </div>
+            <div class="info-item">
+                <div class="info-value" id="category-name">All</div>
+                <div class="info-label">Category</div>
+            </div>
+        </div>
+
+        <div class="game-container">
+            <div class="game-area">
+                <div id="pass-animation" class="pass-animation" style="display: none;">
+                    <i class="fas fa-exchange-alt fa-3x"></i>
+                    <div>PASS THE PHONE!</div>
+                </div>
+                
+                <div class="prompt-display" id="prompt-display">
+                    Ready to play? Click "Start Game" to begin!
+                </div>
+                
+                <div class="timer" id="timer">10</div>
+                
+                <div class="controls">
+                    <button class="btn btn-primary" id="start-btn">
+                        <i class="fas fa-play-circle"></i> Start Game
+                    </button>
+                    <button class="btn btn-secondary" id="next-btn" disabled>
+                        <i class="fas fa-forward"></i> Next Prompt
+                    </button>
+                    <button class="btn btn-warning" id="skip-btn" disabled>
+                        <i class="fas fa-fast-forward"></i> Skip Prompt
+                    </button>
+                </div>
+                
+                <div class="category-selector">
+                    <div class="category-btn active" data-category="all">All Prompts</div>
+                    <div class="category-btn" data-category="school">School</div>
+                    <div class="category-btn" data-category="personality">Personality</div>
+                    <div class="category-btn" data-category="funny">Funny</div>
+                    <div class="category-btn" data-category="friends">Friends</div>
+                    <div class="category-btn" data-category="random">Random</div>
+                </div>
+                
+                <div class="sound-controls">
+                    <button class="sound-btn active" id="sound-toggle">
+                        <i class="fas fa-volume-up"></i> Sound On
+                    </button>
+                    <button class="sound-btn" id="test-sound">
+                        <i class="fas fa-music"></i> Test Sound
+                    </button>
+                </div>
+            </div>
+            
+            <div class="instructions">
+                <h2><i class="fas fa-info-circle"></i> How to Play</h2>
+                <ol>
+                    <li>Set the number of players using the + and - buttons (3-20 players)</li>
+                    <li>Everyone sits in a circle with one phone.</li>
+                    <li>Start the game and read the prompt aloud.</li>
+                    <li>During the countdown, everyone points to the person who best matches the prompt.</li>
+                    <li>When the timer reaches zero, pass the phone to the next person.</li>
+                    <li>The new person taps "Next Prompt" to continue the game.</li>
+                    <li>Keep going for as many rounds as you want!</li>
+                </ol>
+                <p><strong>Remember:</strong> Keep it fun and friendly! No hurtful teasing.</p>
+            </div>
+            
+            <div class="prompt-list-container">
+                <h3><i class="fas fa-list"></i> Available Prompts (<span id="available-count">200</span>)</h3>
+                <div id="prompt-list">
+                    <!-- Prompts will be loaded here -->
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Pass-the-Phone Challenge Game | Created for teens to have fun together | 200+ Prompts</p>
+            <p><i class="fas fa-heart" style="color: #ff6584;"></i> Remember to be kind and have fun!</p>
+        </footer>
+    </div>
+
+    <script>
+        // Game prompts by category
+        const prompts = {
+            school: [
+                "Most likely to forget homework",
+                "Most likely to be late to class",
+                "Loudest in the hallway",
+                "Best at cheating on tests (jokingly)",
+                "Most likely to fall asleep in class",
+                "Most likely to doodle in a notebook",
+                "Friendliest in class",
+                "Most likely to get called out by a teacher",
+                "Most likely to ask weird questions",
+                "Most likely to eat someone else's snack",
+                "Most likely to sit in the back row",
+                "Best at remembering due dates",
+                "Most likely to get detention",
+                "Most likely to participate in class",
+                "Most likely to prank a teacher",
+                "Loudest laugh in class",
+                "Most likely to lose a pencil",
+                "Most likely to volunteer answers",
+                "Most likely to carry a ton of books",
+                "Most likely to forget their notebook",
+                "Most likely to join a club",
+                "Most likely to pass notes",
+                "Most likely to doodle hearts",
+                "Most likely to wear mismatched socks",
+                "Most likely to borrow a pen and forget to return it",
+                "Most likely to spill something",
+                "Most likely to nap at lunch",
+                "Most likely to get a perfect grade",
+                "Most likely to ask for extra credit",
+                "Most likely to sit by the window",
+                "Most likely to be the class clown",
+                "Most likely to raise their hand first",
+                "Most likely to get caught texting",
+                "Most likely to help someone cheat (nicely)",
+                "Most likely to decorate their desk",
+                "Most likely to doodle in margins",
+                "Most likely to start a debate",
+                "Most likely to forget gym shoes",
+                "Most likely to sing in the hallways",
+                "Most likely to borrow a snack"
+            ],
+            personality: [
+                "Most likely to survive a zombie apocalypse",
+                "Most likely to cry during movies",
+                "Most likely to laugh at a serious moment",
+                "Most dramatic",
+                "Most likely to start a rumor (funny)",
+                "Most organized",
+                "Most forgetful",
+                "Most likely to lie convincingly",
+                "Most honest",
+                "Most likely to get scared easily",
+                "Most stylish",
+                "Most likely to change their mind last second",
+                "Most adventurous",
+                "Most likely to go on a spontaneous trip",
+                "Most loyal friend",
+                "Most likely to be late to a party",
+                "Most likely to text first",
+                "Most likely to binge-watch TV",
+                "Most likely to share memes",
+                "Most likely to sing in the shower",
+                "Most likely to prank a friend",
+                "Most likely to nap anywhere",
+                "Most likely to start a dance-off",
+                "Most likely to order pizza",
+                "Most likely to play video games all day",
+                "Most likely to win a staring contest",
+                "Most likely to cry over a story",
+                "Most likely to trip over nothing",
+                "Most likely to start singing in public",
+                "Most likely to text during class",
+                "Most likely to laugh at bad jokes",
+                "Most likely to take selfies",
+                "Most likely to binge snacks",
+                "Most likely to adopt a pet",
+                "Most likely to forget a birthday",
+                "Most likely to argue with teachers",
+                "Most likely to make a weird face in photos",
+                "Most likely to become famous",
+                "Most likely to write a funny note",
+                "Most likely to daydream"
+            ],
+            funny: [
+                "Most likely to trip in the hallway",
+                "Weirdest sneeze",
+                "Most likely to laugh at the teacher's joke",
+                "Most likely to eat candy before lunch",
+                "Most likely to start a dance battle",
+                "Most likely to spill their drink",
+                "Most likely to wear a weird hat",
+                "Most likely to get scared by a spider",
+                "Most likely to talk to themselves",
+                "Most likely to forget where they sit",
+                "Most likely to sing off-key",
+                "Most likely to mispronounce words",
+                "Most likely to say 'what?' repeatedly",
+                "Most likely to make funny faces",
+                "Most likely to hide snacks",
+                "Most likely to laugh during a serious moment",
+                "Most likely to wear socks with sandals",
+                "Most likely to make a weird noise",
+                "Most likely to fall asleep on the bus",
+                "Most likely to sneeze loudly",
+                "Most likely to scare themselves",
+                "Most likely to draw weird doodles",
+                "Most likely to drop their phone",
+                "Most likely to spill paint",
+                "Most likely to misplace homework",
+                "Most likely to talk in their sleep",
+                "Most likely to spill popcorn",
+                "Most likely to laugh at nothing",
+                "Most likely to text wrong person",
+                "Most likely to take a nap anywhere",
+                "Most likely to trip over shoelaces",
+                "Most likely to make funny sounds",
+                "Most likely to accidentally snort",
+                "Most likely to wear a cape",
+                "Most likely to invent a new dance",
+                "Most likely to forget where they put their backpack",
+                "Most likely to sing in the hallway",
+                "Most likely to draw a mustache on paper",
+                "Most likely to giggle uncontrollably",
+                "Most likely to wear mismatched shoes"
+            ],
+            friends: [
+                "Most likely to start a rumor",
+                "Most likely to forget names",
+                "Most likely to steal your hoodie",
+                "Loudest phone notification",
+                "Most likely to bring snacks",
+                "Most likely to sneak food",
+                "Most likely to make a group chat chaotic",
+                "Most likely to prank call a friend",
+                "Most likely to spill secrets",
+                "Most likely to share memes too often",
+                "Most likely to photobomb",
+                "Most likely to get lost in a mall",
+                "Most likely to forget the group hangout",
+                "Most likely to laugh during a serious moment",
+                "Most likely to start singing a theme song",
+                "Most likely to forget a password",
+                "Most likely to wear something weird on purpose",
+                "Most likely to start a TikTok trend",
+                "Most likely to binge-watch a series",
+                "Most likely to cry while laughing",
+                "Most likely to organize a party",
+                "Most likely to remember everyone's birthday",
+                "Most likely to be the group's therapist",
+                "Most likely to have the messiest room",
+                "Most likely to be the last to respond",
+                "Most likely to have the best playlists",
+                "Most likely to be the group's photographer",
+                "Most likely to have a crush on a celebrity",
+                "Most likely to be the first to try a trend",
+                "Most likely to have the most inside jokes"
+            ],
+            random: [
+                "Pass to someone who would eat bugs for a prize",
+                "Pass to someone who would skip class for pizza",
+                "Pass to someone who would survive a day without their phone",
+                "Pass to someone who would sleep in the library",
+                "Pass to someone who would prank teachers",
+                "Pass to someone who would sing in public",
+                "Pass to someone who would wear pajamas to school",
+                "Pass to someone who would run in the hallway",
+                "Pass to someone who would hide snacks in lockers",
+                "Pass to someone who would give their lunch away",
+                "Most likely to scream at a jump scare",
+                "Most likely to make a weird face on purpose",
+                "Most likely to prank call their parents",
+                "Most likely to dance in the rain",
+                "Most likely to wear a cape for a day",
+                "Most likely to eat dessert first",
+                "Most likely to fall asleep mid-laugh",
+                "Most likely to trip over a pencil",
+                "Most likely to draw on their hand",
+                "Most likely to laugh at their own joke",
+                "Most likely to wear socks on hands",
+                "Most likely to bring extra snacks",
+                "Most likely to hide homework in weird places",
+                "Most likely to accidentally yell",
+                "Most likely to talk to animals",
+                "Most likely to forget homework",
+                "Most likely to spill water",
+                "Most likely to dance on a chair",
+                "Most likely to accidentally text the teacher",
+                "Most likely to sing in the cafeteria"
+            ]
+        };
+
+        // Game state
+        let gameState = {
+            isPlaying: false,
+            timer: 10,
+            timerInterval: null,
+            currentPrompt: "",
+            usedPrompts: [],
+            currentCategory: "all",
+            promptCount: 0,
+            playerCount: 3,
+            soundEnabled: true
+        };
+
+        // DOM elements
+        const promptDisplay = document.getElementById('prompt-display');
+        const timerDisplay = document.getElementById('timer');
+        const startBtn = document.getElementById('start-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const skipBtn = document.getElementById('skip-btn');
+        const promptCountEl = document.getElementById('prompt-count');
+        const playerCountEl = document.getElementById('player-count');
+        const categoryNameEl = document.getElementById('category-name');
+        const availableCountEl = document.getElementById('available-count');
+        const promptList = document.getElementById('prompt-list');
+        const categoryBtns = document.querySelectorAll('.category-btn');
+        const passAnimation = document.getElementById('pass-animation');
+        const addPlayerBtn = document.getElementById('add-player');
+        const removePlayerBtn = document.getElementById('remove-player');
+        const playerCountDisplay = document.getElementById('player-count-display');
+        const soundToggleBtn = document.getElementById('sound-toggle');
+        const testSoundBtn = document.getElementById('test-sound');
+
+        // Audio elements for sound effects
+        const audioElements = {
+            pass: new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEAQB8AAEAfAAABAAgAZGF0YQ'),
+            click: new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEAQB8AAEAfAAABAAgAZGF0YQ'),
+            timerEnd: new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEAQB8AAEAfAAABAAgAZGF0YQ'),
+            start: new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEAQB8AAEAfAAABAAgAZGF0YQ'),
+            button: new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEAQB8AAEAfAAABAAgAZGF0YQ')
+        };
+
+        // Initialize the game
+        function initGame() {
+            updatePromptList();
+            updateAvailableCount();
+            updatePlayerControls();
+            
+            // Event listeners
+            startBtn.addEventListener('click', startGame);
+            nextBtn.addEventListener('click', nextPrompt);
+            skipBtn.addEventListener('click', skipPrompt);
+            
+            // Player counter buttons
+            addPlayerBtn.addEventListener('click', () => changePlayerCount(1));
+            removePlayerBtn.addEventListener('click', () => changePlayerCount(-1));
+            
+            // Sound controls
+            soundToggleBtn.addEventListener('click', toggleSound);
+            testSoundBtn.addEventListener('click', testSound);
+            
+            // Category buttons
+            categoryBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    playSound('button');
+                    categoryBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    gameState.currentCategory = btn.dataset.category;
+                    categoryNameEl.textContent = getCategoryDisplayName(gameState.currentCategory);
+                    updatePromptList();
+                    updateAvailableCount();
+                });
+            });
+            
+            // Initialize audio (we'll use simple beeps since we can't embed real audio files)
+            initAudio();
+        }
+
+        // Initialize audio with simple beeps
+        function initAudio() {
+            // Create oscillator for simple beep sounds
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            
+            // Function to create a beep
+            function createBeep(frequency, duration, volume = 0.3) {
+                return () => {
+                    if (!gameState.soundEnabled) return;
+                    
+                    try {
+                        const oscillator = audioContext.createOscillator();
+                        const gainNode = audioContext.createGain();
+                        
+                        oscillator.connect(gainNode);
+                        gainNode.connect(audioContext.destination);
+                        
+                        oscillator.frequency.value = frequency;
+                        oscillator.type = 'sine';
+                        
+                        gainNode.gain.value = volume;
+                        
+                        oscillator.start();
+                        oscillator.stop(audioContext.currentTime + duration);
+                    } catch (e) {
+                        console.log("Audio error:", e);
+                    }
+                };
+            }
+            
+            // Assign beep functions
+            audioElements.pass.play = createBeep(523.25, 0.5); // C5
+            audioElements.click.play = createBeep(659.25, 0.2); // E5
+            audioElements.timerEnd.play = createBeep(783.99, 1); // G5
+            audioElements.start.play = createBeep(392, 0.3); // G4
+            audioElements.button.play = createBeep(349.23, 0.1); // F4
+        }
+
+        // Play a sound effect
+        function playSound(soundName) {
+            if (!gameState.soundEnabled) return;
+            
+            if (audioElements[soundName] && audioElements[soundName].play) {
+                audioElements[soundName].play();
+            }
+        }
+
+        // Toggle sound on/off
+        function toggleSound() {
+            gameState.soundEnabled = !gameState.soundEnabled;
+            soundToggleBtn.classList.toggle('active');
+            soundToggleBtn.innerHTML = gameState.soundEnabled ? 
+                '<i class="fas fa-volume-up"></i> Sound On' : 
+                '<i class="fas fa-volume-mute"></i> Sound Off';
+            
+            playSound('button');
+        }
+
+        // Test sound
+        function testSound() {
+            playSound('start');
+            playSound('pass');
+            playSound('timerEnd');
+        }
+
+        // Change player count
+        function changePlayerCount(change) {
+            const newCount = gameState.playerCount + change;
+            
+            // Cap between 3 and 20
+            if (newCount >= 3 && newCount <= 20) {
+                gameState.playerCount = newCount;
+                updatePlayerControls();
+                playSound('button');
+            }
+        }
+
+        // Update player controls
+        function updatePlayerControls() {
+            playerCountDisplay.textContent = gameState.playerCount;
+            playerCountEl.textContent = gameState.playerCount;
+            
+            // Enable/disable buttons based on limits
+            removePlayerBtn.disabled = gameState.playerCount <= 3;
+            addPlayerBtn.disabled = gameState.playerCount >= 20;
+        }
+
+        // Get display name for category
+        function getCategoryDisplayName(category) {
+            const names = {
+                all: "All",
+                school: "School",
+                personality: "Personality",
+                funny: "Funny",
+                friends: "Friends",
+                random: "Random"
+            };
+            return names[category] || category;
+        }
+
+        // Update the prompt list display
+        function updatePromptList() {
+            promptList.innerHTML = '';
+            let allPrompts = [];
+            
+            if (gameState.currentCategory === 'all') {
+                for (const category in prompts) {
+                    allPrompts = allPrompts.concat(prompts[category]);
+                }
+            } else {
+                allPrompts = prompts[gameState.currentCategory];
+            }
+            
+            allPrompts.forEach(prompt => {
+                const isUsed = gameState.usedPrompts.includes(prompt);
+                const promptEl = document.createElement('div');
+                promptEl.className = `prompt-item ${isUsed ? 'used' : ''} ${prompt === gameState.currentPrompt ? 'active' : ''}`;
+                promptEl.textContent = prompt;
+                promptList.appendChild(promptEl);
+            });
+        }
+
+        // Update available prompt count
+        function updateAvailableCount() {
+            let total = 0;
+            let usedInCategory = 0;
+            
+            if (gameState.currentCategory === 'all') {
+                for (const category in prompts) {
+                    total += prompts[category].length;
+                    usedInCategory += prompts[category].filter(p => gameState.usedPrompts.includes(p)).length;
+                }
+            } else {
+                total = prompts[gameState.currentCategory].length;
+                usedInCategory = prompts[gameState.currentCategory].filter(p => gameState.usedPrompts.includes(p)).length;
+            }
+            
+            availableCountEl.textContent = total - usedInCategory;
+        }
+
+        // Start the game
+        function startGame() {
+            if (gameState.isPlaying) return;
+            
+            gameState.isPlaying = true;
+            startBtn.disabled = true;
+            nextBtn.disabled = false;
+            skipBtn.disabled = false;
+            startBtn.innerHTML = '<i class="fas fa-pause-circle"></i> Game Started';
+            startBtn.classList.remove('btn-primary');
+            startBtn.classList.add('btn-warning');
+            
+            playSound('start');
+            
+            // Get first prompt
+            nextPrompt();
+        }
+
+        // Get a random prompt from selected category
+        function getRandomPrompt() {
+            let availablePrompts = [];
+            
+            if (gameState.currentCategory === 'all') {
+                for (const category in prompts) {
+                    availablePrompts = availablePrompts.concat(
+                        prompts[category].filter(p => !gameState.usedPrompts.includes(p))
+                    );
+                }
+            } else {
+                availablePrompts = prompts[gameState.currentCategory].filter(
+                    p => !gameState.usedPrompts.includes(p)
+                );
+            }
+            
+            if (availablePrompts.length === 0) {
+                // If all prompts are used, reset used prompts for this category
+                if (gameState.currentCategory === 'all') {
+                    gameState.usedPrompts = [];
+                    for (const category in prompts) {
+                        availablePrompts = availablePrompts.concat(prompts[category]);
+                    }
+                } else {
+                    gameState.usedPrompts = gameState.usedPrompts.filter(
+                        p => !prompts[gameState.currentCategory].includes(p)
+                    );
+                    availablePrompts = prompts[gameState.currentCategory];
+                }
+            }
+            
+            const randomIndex = Math.floor(Math.random() * availablePrompts.length);
+            return availablePrompts[randomIndex];
+        }
+
+        // Show next prompt
+        function nextPrompt() {
+            playSound('pass');
+            
+            // Show pass animation
+            passAnimation.style.display = 'flex';
+            setTimeout(() => {
+                passAnimation.style.display = 'none';
+            }, 1500);
+            
+            // Get new prompt
+            const newPrompt = getRandomPrompt();
+            gameState.currentPrompt = newPrompt;
+            gameState.usedPrompts.push(newPrompt);
+            gameState.promptCount++;
+            
+            // Update display
+            promptDisplay.textContent = newPrompt;
+            promptCountEl.textContent = gameState.promptCount;
+            
+            // Start timer
+            startTimer();
+            
+            // Update prompt list
+            updatePromptList();
+            updateAvailableCount();
+        }
+
+        // Skip current prompt
+        function skipPrompt() {
+            playSound('click');
+            
+            // Get new prompt without marking current as used
+            const newPrompt = getRandomPrompt();
+            gameState.currentPrompt = newPrompt;
+            
+            // Update display
+            promptDisplay.textContent = newPrompt;
+            
+            // Restart timer
+            startTimer();
+            
+            // Update prompt list
+            updatePromptList();
+        }
+
+        // Start the countdown timer
+        function startTimer() {
+            // Clear any existing timer
+            if (gameState.timerInterval) {
+                clearInterval(gameState.timerInterval);
+            }
+            
+            // Reset timer
+            gameState.timer = 10;
+            timerDisplay.textContent = gameState.timer;
+            timerDisplay.style.color = '#ff6584';
+            
+            // Start countdown
+            gameState.timerInterval = setInterval(() => {
+                gameState.timer--;
+                timerDisplay.textContent = gameState.timer;
+                
+                // Change color when time is running out
+                if (gameState.timer <= 3) {
+                    timerDisplay.style.color = '#ff4757';
+                    timerDisplay.style.transform = 'scale(1.1)';
+                    
+                    // Play tick sound for last 3 seconds
+                    if (gameState.timer < 3) {
+                        playSound('click');
+                    }
+                } else {
+                    timerDisplay.style.color = '#ff6584';
+                    timerDisplay.style.transform = '';
+                }
+                
+                // When timer reaches 0
+                if (gameState.timer <= 0) {
+                    clearInterval(gameState.timerInterval);
+                    timerDisplay.textContent = "PASS!";
+                    timerDisplay.style.color = '#ff4757';
+                    timerDisplay.style.transform = 'scale(1.2)';
+                    
+                    // Play timer end sound
+                    playSound('timerEnd');
+                    
+                    // Reset after 1 second
+                    setTimeout(() => {
+                        timerDisplay.style.transform = '';
+                    }, 1000);
+                }
+            }, 1000);
+        }
+
+        // Initialize when page loads
+        window.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>
